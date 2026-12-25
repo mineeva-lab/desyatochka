@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Математический тренажёр — 1 класс (до 10)</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 16px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    font-family: 'Segoe UI', 'Comic Sans MS', system-ui, sans-serif;
+    background: linear-gradient(160deg, #dbeafe 0%, #ede9fe 50%, #fce7f3 100%);
+    color: #1f2937;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 620px;
+  }
+
+  /* ---------- Заголовок ---------- */
+  header {
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: clamp(22px, 5vw, 30px);
+    color: #3730a3;
+  }
+  header p {
+    margin: 4px 0 0;
+    color: #6b7280;
+    font-size: 15px;
+  }
+
+  /* ---------- Карточка ---------- */
+  .card {
+    background: #fff;
+    border-radius: 28px;
+    padding: 20px;
+    box-shadow: 0 16px 40px rgba(79, 70, 229, .15);
+  }
+
+  .stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #6b7280;
+    background: #f8fafc;
+    border-radius: 16px;
+    padding: 10px 16px;
+    margin-bottom: 16px;
+  }
+  .stats span { color: #4f46e5; }
+
+  /* ---------- Маскот ---------- */
+  .mascot-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .mascot {
+    width: 82px;
+    flex-shrink: 0;
+    animation: idleFloat 3.2s ease-in-out infinite;
+    filter: drop-shadow(0 6px 10px rgba(251, 191, 36, .35));
+  }
+  .mascot svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+
+  @keyframes idleFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
+  }
+
+  .mascot.happy { animation: happyJump .75s ease; }
+  @keyframes happyJump {
+    0%   { transform: translateY(0) scale(1) rotate(0); }
+    25%  { transform: translateY(-20px) scale(1.12) rotate(-6deg); }
+    55%  { transform: translateY(-10px) scale(1.06) rotate(4deg); }
+    80%  { transform: translateY(-3px) scale(1.02) rotate(-1deg); }
+    100% { transform: translateY(0) scale(1) rotate(0); }
+  }
+
+  .mascot.wrong { animation: wiggle .55s ease; }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0); }
+    20%      { transform: rotate(-9deg); }
+    45%      { transform: rotate(7deg); }
+    70%      { transform: rotate(-5deg); }
+    85%      { transform: rotate(3deg); }
+  }
+
+  .mascot.thinking { animation: tilt .7s ease; }
+  @keyframes tilt {
+    0%, 100% { transform: rotate(0); }
+    40%      { transform: rotate(11deg); }
+    70%      { transform: rotate(-4deg); }
+  }
+
+  /* Глаза */
+  .eyes-happy { display: none; }
+  .mascot.happy .eyes-normal { display: none; }
+  .mascot.happy .eyes-happy  { display: block; }
+
+  .eyes-normal {
+    transform-box: view-box;
+    transform-origin: 60px 46px;
+    animation: blink 4.5s infinite;
+  }
+  @keyframes blink {
+    0%, 42%, 50%, 100% { transform: scaleY(1); }
+    46%                { transform: scaleY(0.1); }
+  }
+
+  /* Речевое облачко */
+  .speech-bubble {
+    position: relative;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 235px;
+    background: #fff;
+    border: 2px solid #c7d2fe;
+    border-radius: 20px;
+    padding: 10px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #4338ca;
+    line-height: 1.4;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, .1);
+    transition: border-color .25s ease, color .25s ease, background .25s ease;
+  }
+  .speech-bubble::before {
+    content: '';
+    position: absolute;
+    left: -9px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 8px solid transparent;
+    border-right-color: #c7d2fe;
+    transition: border-right-color .25s ease;
+  }
+  .speech-bubble::after {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 7px solid transparent;
+    border-right-color: #fff;
+    transition: border-right-color .25s ease;
+  }
+  .speech-bubble.happy {
+    border-color: #86efac;
+    color: #15803d;
+    background: #f0fdf4;
+  }
+  .speech-bubble.happy::before { border-right-color: #86efac; }
+  .speech-bubble.happy::after  { border-right-color: #f0fdf4; }
+
+  .speech-bubble.wrong {
+    border-color: #fca5a5;
+    color: #b91c1c;
+    background: #fef2f2;
+  }
+  .speech-bubble.wrong::before { border-right-color: #fca5a5; }
+  .speech-bubble.wrong::after  { border-right-color: #fef2f2; }
+
+  .speech-bubble.pop { animation: bubblePop .35s ease; }
+  @keyframes bubblePop {
+    0%   { transform: scale(0.88); }
+    55%  { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+
+  /* Сердечки */
+  .heart {
+    position: absolute;
+    bottom: 34px;
+    font-size: 22px;
+    pointer-events: none;
+    z-index: 10;
+    animation: heartFloat 1.3s ease-out forwards;
+  }
+  @keyframes heartFloat {
+    0%   { opacity: 0; transform: translateY(0) scale(0.4) rotate(-8deg); }
+    15%  { opacity: 1; transform: translateY(-16px) scale(1) rotate(0); }
+    100% { opacity: 0; transform: translateY(-75px) scale(1.2) rotate(8deg); }
+  }
+
+  /* ---------- Пример ---------- */
+  .equation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: clamp(34px, 9vw, 54px);
+    font-weight: 800;
+    color: #1e293b;
+    margin: 6px 0 18px;
+    user-select: none;
+  }
+  #eqText { letter-spacing: 2px; }
+
+  .answer-display {
+    min-width: 1.5em;
+    text-align: center;
+    padding: 0 6px;
+    background: #eff6ff;
+    border: 3px solid #93c5fd;
+    border-radius: 16px;
+    color: #1d4ed8;
+    transition: all .15s ease;
+  }
+  .answer-display.empty { color: #cbd5e1; border-color: #e2e8f0; background: #f8fafc; }
+  .answer-display.correct {
+    background: #dcfce7;
+    border-color: #22c55e;
+    color: #15803d;
+    transform: scale(1.08);
+  }
+  .answer-display.wrong {
+    background: #fee2e2;
+    border-color: #ef4444;
+    color: #b91c1c;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); }
+    75% { transform: translateX(7px); }
+  }
+  .shake { animation: shake .3s ease; }
+
+  /* ---------- Клавиатура ---------- */
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+    user-select: none;
+  }
+  .key {
+    font-family: inherit;
+    font-size: 26px;
+    font-weight: 800;
+    padding: 16px 0;
+    border: none;
+    border-radius: 16px;
+    background: #eef2ff;
+    color: #3730a3;
+    cursor: pointer;
+    transition: all .12s ease;
+    box-shadow: 0 3px 0 #c7d2fe;
+  }
+  .key:hover { background: #e0e7ff; }
+  .key:active { transform: translateY(3px); box-shadow: 0 0 0 #c7d2fe; }
+  .key.key-fn { background: #fef3c7; color: #b45309; box-shadow: 0 3px 0 #fde68a; }
+  .key.key-fn:hover { background: #fde68a; }
+
+  /* ---------- Кнопки действий ---------- */
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    flex: 1 1 140px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 14px 18px;
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    transition: all .18s ease;
+  }
+  .btn-check {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(99,102,241,.35);
+  }
+  .btn-check:hover { transform: translateY(-2px); box-shadow: 0 12px 22px rgba(99,102,241,.45); }
+  .btn-check:active { transform: translateY(0); }
+  .btn-check:disabled { opacity: .55; cursor: default; transform: none; box-shadow: none; }
+
+  .btn-hint {
+    background: #fffbeb;
+    color: #b45309;
+    border: 2px solid #fde68a;
+  }
+  .btn-hint:hover { background: #fef3c7; }
+  .btn-hint.active { background: #fbbf24; color: #78350f; border-color: #f59e0b; }
+
+  .btn-skip {
+    background: #f1f5f9;
+    color: #64748b;
+  }
+  .btn-skip:hover { background: #e2e8f0; }
+
+  /* ---------- Обратная связь ---------- */
+  .feedback {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 800;
+    min-height: 28px;
+    margin-top: 14px;
+    transition: color .2s ease;
+  }
+  .feedback.good { color: #16a34a; }
+  .feedback.bad  { color: #dc2626; }
+  .feedback.neutral { color: #64748b; }
+
+  /* ---------- Подсказка ---------- */
+  .hint {
+    margin-top: 16px;
+    background: #fffbeb;
+    border: 2px solid #fde68a;
+    border-left: 7px solid #f59e0b;
+    border-radius: 18px;
+    padding: 14px 18px;
+    animation: fadeIn .3s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hint h3 {
+    margin: 0 0 12px;
+    font-size: 17px;
+    color: #b45309;
+  }
+  .hint-body p {
+    margin: 6px 0;
+    font-size: 16px;
+    line-height: 1.55;
+    color: #78350f;
+  }
+  .hint-body b { color: #b45309; }
+
+  .method { padding: 4px 0; }
+  .method + .method {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 2px dashed #fde68a;
+  }
+  .method-title {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: #d97706;
+    margin-bottom: 8px;
+  }
+  .method-secondary .method-title { color: #a16207; }
+
+  .steps {
+    font-size: 18px;
+    font-weight: 800;
+    color: #92400e;
+    letter-spacing: 1px;
+    background: #fff7ed;
+    border-radius: 10px;
+    padding: 6px 12px;
+    display: inline-block;
+  }
+
+  /* ---------- Визуал: состав числа ---------- */
+  .comp-visual {
+    margin-top: 12px;
+    padding: 14px;
+    background: #fff7ed;
+    border-radius: 14px;
+    text-align: center;
+  }
+
+  .comp-eq {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    font-size: 24px;
+    font-weight: 800;
+    color: #b45309;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .comp-num {
+    min-width: 1.5em;
+    text-align: center;
+    padding: 2px 10px;
+    border-radius: 10px;
+  }
+  .comp-num.comp-whole   { background: #e0e7ff; color: #3730a3; }
+  .comp-num.comp-blue    { background: #dbeafe; color: #1d4ed8; }
+  .comp-num.comp-orange  { background: #ffedd5; color: #c2410c; }
+  .comp-num.comp-remain  { background: #dcfce7; color: #15803d; }
+  .comp-num.comp-removed {
+    background: #fee2e2;
+    color: #b91c1c;
+    position: relative;
+  }
+  .comp-num.comp-removed::after {
+    content: '';
+    position: absolute;
+    left: 6px; right: 6px;
+    top: 50%;
+    height: 2.5px;
+    background: #dc2626;
+    border-radius: 2px;
+    transform: translateY(-50%) rotate(-8deg);
+  }
+
+  .comp-op { color: #b45309; font-size: 22px; }
+
+  .comp-dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+  }
+  .comp-dots .dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .comp-dots .dot-blue   { background: #60a5fa; box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
+  .comp-dots .dot-orange { background: #fb923c; box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
+  .comp-dots .dot-remain { background: #34d399; box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
+  .comp-dots .dot-removed {
+    background: #fca5a5;
+    position: relative;
+  }
+  .comp-dots .dot-removed::after {
+    content: '';
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 26px;
+    height: 2.5px;
+    background: #dc2626;
+    border-radius: 2px;
+    transform: translate(-50%, -50%) rotate(-45deg);
+  }
+  .dot-group-sep { width: 12px; flex-shrink: 0; }
+
+  /* ---------- Адаптив ---------- */
+  @media (max-width: 420px) {
+    .mascot { width: 64px; }
+    .speech-bubble {
+      font-size: 13px;
+      padding: 8px 12px;
+      max-width: 175px;
+    }
+    .mascot-area { gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <h1>🧮 Математический тренажёр</h1>
+    <p>1 класс · сложение и вычитание в пределах 10</p>
+  </header>
+
+  <main class="card">
+    <div class="stats">
+      <div>⭐ Звёзды: <span id="stars">0</span></div>
+      <div>✅ Решено: <span id="solved">0</span></div>
+    </div>
+
+    <div class="mascot-area">
+      <div class="mascot" id="mascot">
+        <svg viewBox="0 0 120 120" class="duck-svg" aria-hidden="true">
+          <!-- Лапки -->
+          <ellipse cx="45" cy="110" rx="11" ry="4.5" fill="#fb923c" stroke="#ea580c" stroke-width="1"/>
+          <ellipse cx="75" cy="110" rx="11" ry="4.5" fill="#fb923c" stroke="#ea580c" stroke-width="1"/>
+
+          <!-- Туловище -->
+          <ellipse cx="60" cy="88" rx="36" ry="24" fill="#fcd34d" stroke="#f59e0b" stroke-width="1.5"/>
+
+          <!-- Крылышки -->
+          <ellipse cx="30" cy="86" rx="9" ry="13" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.3"
+                   transform="rotate(-18 30 86)"/>
+          <ellipse cx="90" cy="86" rx="9" ry="13" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.3"
+                   transform="rotate(18 90 86)"/>
+
+          <!-- Хохолок -->
+          <path d="M 55 22 Q 53 12 58 14 Q 57 9 61 12 Q 64 7 66 13 Q 63 16 64 22"
+                fill="#fcd34d" stroke="#f59e0b" stroke-width="1.2" stroke-linejoin="round"/>
+
+          <!-- Голова -->
+          <circle cx="60" cy="52" r="30" fill="#fcd34d" stroke="#f59e0b" stroke-width="1.5"/>
+
+          <!-- Щёчки -->
+          <ellipse cx="38" cy="58" rx="7" ry="4.5" fill="#fda4af" opacity="0.55"/>
+          <ellipse cx="82" cy="58" rx="7" ry="4.5" fill="#fda4af" opacity="0.55"/>
+
+          <!-- Глаза обычные -->
+          <g class="eyes-normal">
+            <ellipse cx="47" cy="46" rx="6" ry="7.5" fill="#1f2937"/>
+            <ellipse cx="73" cy="46" rx="6" ry="7.5" fill="#1f2937"/>
+            <circle cx="49" cy="43" r="2.3" fill="#fff"/>
+            <circle cx="75" cy="43" r="2.3" fill="#fff"/>
+          </g>
+
+          <!-- Глаза радостные -->
+          <g class="eyes-happy">
+            <path d="M 40 48 Q 47 40 54 48" stroke="#1f2937" stroke-width="3.5"
+                  fill="none" stroke-linecap="round"/>
+            <path d="M 66 48 Q 73 40 80 48" stroke="#1f2937" stroke-width="3.5"
+                  fill="none" stroke-linecap="round"/>
+          </g>
+
+          <!-- Клювик -->
+          <path d="M 48 58 Q 60 55 72 58 Q 69 69 60 74 Q 51 69 48 58 Z"
+                fill="#fb923c" stroke="#ea580c" stroke-width="1.5" stroke-linejoin="round"/>
+          <!-- Улыбка на клювике -->
+          <path d="M 54 64 Q 60 67 66 64" stroke="#c2410c" stroke-width="1.2"
+                fill="none" stroke-linecap="round" opacity="0.75"/>
+        </svg>
+      </div>
+      <div class="speech-bubble" id="speechBubble">
+        <span id="speechText">Привет! Давай решать примеры! 😊</span>
+      </div>
+    </div>
+
+    <div class="equation">
+      <span id="eqText">3 + 4</span>
+      <span>=</span>
+      <span class="answer-display empty" id="answerDisplay">?</span>
+    </div>
+
+    <div class="keypad" id="keypad"></div>
+
+    <div class="actions">
+      <button class="btn btn-check" id="checkBtn">Проверить</button>
+      <button class="btn btn-hint" id="hintBtn">💡 Подсказка</button>
+      <button class="btn btn-skip" id="skipBtn">Пропустить</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="hint" id="hint" hidden></div>
+  </main>
+</div>
+
+<script>
+/* =======================================================
+   СОСТОЯНИЕ
+======================================================= */
+const state = {
+  problem: null,
+  answer: '',
+  stars: 0,
+  solved: 0,
+  tries: 0,
+  locked: false,
+  hintShown: false,
+  firstProblem: true
+};
+
+const eqTextEl        = document.getElementById('eqText');
+const answerEl        = document.getElementById('answerDisplay');
+const keypadEl        = document.getElementById('keypad');
+const feedbackEl      = document.getElementById('feedback');
+const hintEl          = document.getElementById('hint');
+const checkBtn        = document.getElementById('checkBtn');
+const hintBtn         = document.getElementById('hintBtn');
+const skipBtn         = document.getElementById('skipBtn');
+const starsEl         = document.getElementById('stars');
+const solvedEl        = document.getElementById('solved');
+const mascotEl        = document.getElementById('mascot');
+const speechBubbleEl  = document.getElementById('speechBubble');
+const speechTextEl    = document.getElementById('speechText');
+const mascotAreaEl    = document.querySelector('.mascot-area');
+
+/* =======================================================
+   УТИЛИТЫ
+======================================================= */
+function rnd(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function plural(n, one, few, many) {
+  const n10 = n % 10, n100 = n % 100;
+  if (n10 === 1 && n100 !== 11) return one;
+  if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return few;
+  return many;
+}
+
+function randomFrom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+/* =======================================================
+   ГЕНЕРАЦИЯ ПРИМЕРОВ (только в пределах 10)
+======================================================= */
+function newProblem() {
+  let a, b, op, answer;
+
+  if (Math.random() < 0.5) {
+    op = '+';
+    a = rnd(1, 8);
+    b = rnd(1, 10 - a);
+    answer = a + b;
+  } else {
+    op = '-';
+    a = rnd(3, 10);
+    b = rnd(1, a - 1);
+    answer = a - b;
+  }
+
+  return { a, b, op, answer };
+}
+
+/* =======================================================
+   ШАГИ СЧЁТА
+======================================================= */
+function stepsForward(a, b) {
+  const arr = [];
+  for (let i = 1; i <= b; i++) arr.push(a + i);
+  if (arr.length > 6) {
+    return arr.slice(0, 3).join(' → ') + ' → … → ' + arr[arr.length - 1];
+  }
+  return arr.join(' → ');
+}
+
+function stepsBackward(a, b) {
+  const arr = [];
+  for (let i = 1; i <= b; i++) arr.push(a - i);
+  if (arr.length > 6) {
+    return arr.slice(0, 3).join(' → ') + ' → … → ' + arr[arr.length - 1];
+  }
+  return arr.join(' → ');
+}
+
+/* =======================================================
+   ВИЗУАЛ: СОСТАВ ЧИСЛА
+======================================================= */
+function compositionVisual(p) {
+  const { a, b, op, answer } = p;
+  let eq, dots;
+
+  if (op === '+') {
+    eq = `
+      <span class="comp-num comp-whole">${answer}</span>
+      <span class="comp-op">=</span>
+      <span class="comp-num comp-blue">${a}</span>
+      <span class="comp-op">+</span>
+      <span class="comp-num comp-orange">${b}</span>`;
+
+    dots = '<div class="comp-dots">';
+    for (let i = 0; i < a; i++) dots += '<span class="dot dot-blue"></span>';
+    dots += '<span class="dot-group-sep"></span>';
+    for (let i = 0; i < b; i++) dots += '<span class="dot dot-orange"></span>';
+    dots += '</div>';
+  } else {
+    eq = `
+      <span class="comp-num comp-whole">${a}</span>
+      <span class="comp-op">=</span>
+      <span class="comp-num comp-removed">${b}</span>
+      <span class="comp-op">+</span>
+      <span class="comp-num comp-remain">${answer}</span>`;
+
+    dots = '<div class="comp-dots">';
+    for (let i = 0; i < b; i++) dots += '<span class="dot dot-removed"></span>';
+    dots += '<span class="dot-group-sep"></span>';
+    for (let i = 0; i < answer; i++) dots += '<span class="dot dot-remain"></span>';
+    dots += '</div>';
+  }
+
+  return `<div class="comp-visual">${eq}${dots}</div>`;
+}
+
+/* =======================================================
+   ПОСТРОЕНИЕ ПОДСКАЗКИ
+======================================================= */
+function buildHint(p) {
+  const { a, b, op, answer } = p;
+
+  const compText = op === '+'
+    ? `<p>Вспомним состав числа <b>${answer}</b>.</p>
+       <p><b>${answer}</b> — это <b>${a}</b> и <b>${b}</b>.</p>
+       <p>Значит, ${a} + ${b} = <b>${answer}</b>.</p>`
+    : `<p>Вспомним состав числа <b>${a}</b>.</p>
+       <p><b>${a}</b> — это <b>${b}</b> и <b>${answer}</b>.</p>
+       <p>Если из ${a} убрать ${b}, останется <b>${answer}</b>.</p>`;
+
+  const countText = op === '+'
+    ? `<p>Считаем вперёд по одному:</p>
+       <p class="steps">${stepsForward(a, b)}</p>`
+    : `<p>Считаем назад по одному:</p>
+       <p class="steps">${stepsBackward(a, b)}</p>`;
+
+  return `
+    <h3>💡 Как решать</h3>
+    <div class="hint-body">
+      <div class="method">
+        <div class="method-title">Способ 1 · По составу числа</div>
+        ${compText}
+        ${compositionVisual(p)}
+      </div>
+      <div class="method method-secondary">
+        <div class="method-title">Способ 2 · Считаем по шагам</div>
+        ${countText}
+      </div>
+    </div>`;
+}
+
+/* =======================================================
+   МАСКОТ (утёнок)
+======================================================= */
+const praiseMessages = [
+  'Молодец! 🎉',
+  'Супер! ⭐',
+  'Ты умница! 💖',
+  'Отлично! 👏',
+  'Так держать! 🌟',
+  'Правильно! 🥳',
+  'Здорово! 🎊',
+  'Умница! 🐾',
+  'Вот это да! 🎈'
+];
+
+const praiseAfterTries = [
+  'Ура! Получилось! 🎊',
+  'Вот это да! Ты справился! 💪',
+  'Победа! 🏆',
+  'Здорово! У тебя получилось! 🌟'
+];
+
+const encourageMessages = [
+  'Почти получилось! Попробуй ещё 💪',
+  'Не сдавайся, у тебя получится! 🌈',
+  'Подумай ещё чуть-чуть 🤔',
+  'Попробуй посчитать ещё раз 🐾'
+];
+
+const encourageHard = [
+  'Посмотри подсказку — там всё просто 💡',
+  'Давай вместе! Нажми на подсказку 💡'
+];
+
+const hintMessages = [
+  'Смотри подсказку — там всё просто! 💡',
+  'Я подскажу! Загляни в подсказку 😉',
+  'Всё просто! Посмотри на схему 👀'
+];
+
+function setMascotMood(mood) {
+  mascotEl.classList.remove('happy', 'wrong', 'thinking');
+  if (mood === 'happy')    mascotEl.classList.add('happy');
+  if (mood === 'wrong')    mascotEl.classList.add('wrong');
+  if (mood === 'thinking') mascotEl.classList.add('thinking');
+}
+
+mascotEl.addEventListener('animationend', (e) => {
+  if (e.animationName === 'happyJump' ||
+      e.animationName === 'wiggle' ||
+      e.animationName === 'tilt') {
+    mascotEl.classList.remove('happy', 'wrong', 'thinking');
+  }
+});
+
+function setSpeech(text, type) {
+  speechTextEl.textContent = text;
+  speechBubbleEl.classList.remove('happy', 'wrong', 'pop');
+  if (type === 'happy') speechBubbleEl.classList.add('happy');
+  if (type === 'wrong') speechBubbleEl.classList.add('wrong');
+  // перезапуск анимации "pop"
+  void speechBubbleEl.offsetWidth;
+  speechBubbleEl.classList.add('pop');
+}
+
+function showHearts() {
+  const symbols = ['💖', '💕', '⭐', '🌟', '💗', '🎉'];
+  for (let i = 0; i < 6; i++) {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.textContent = randomFrom(symbols);
+    heart.style.left = (8 + Math.random() * 30) + '%';
+    heart.style.animationDelay = (i * 0.07) + 's';
+    mascotAreaEl.appendChild(heart);
+    setTimeout(() => heart.remove(), 1500);
+  }
+}
+
+/* =======================================================
+   ОТРИСОВКА
+======================================================= */
+function renderProblem() {
+  eqTextEl.textContent = `${state.problem.a} ${state.problem.op} ${state.problem.b}`;
+}
+
+function renderAnswer() {
+  if (state.answer === '') {
+    answerEl.textContent = '?';
+    answerEl.classList.add('empty');
+  } else {
+    answerEl.textContent = state.answer;
+    answerEl.classList.remove('empty');
+  }
+}
+
+function updateStats() {
+  starsEl.textContent = state.stars;
+  solvedEl.textContent = state.solved;
+}
+
+function setFeedback(text, type) {
+  feedbackEl.textContent = text;
+  feedbackEl.className = 'feedback ' + (type || '');
+}
+
+/* =======================================================
+   КЛАВИАТУРА
+======================================================= */
+function buildKeypad() {
+  const keys = ['1','2','3','4','5','6','7','8','9','C','0','⌫'];
+  keys.forEach(k => {
+    const btn = document.createElement('button');
+    btn.className = 'key';
+    if (k === 'C' || k === '⌫') btn.classList.add('key-fn');
+    btn.textContent = k;
+    btn.addEventListener('click', () => handleKey(k));
+    keypadEl.appendChild(btn);
+  });
+}
+
+function handleKey(k) {
+  if (state.locked) return;
+  if (k === 'C') {
+    state.answer = '';
+    renderAnswer();
+  } else if (k === '⌫') {
+    state.answer = state.answer.slice(0, -1);
+    renderAnswer();
+  } else {
+    pressDigit(k);
+  }
+}
+
+function pressDigit(d) {
+  if (state.locked) return;
+  if (state.answer.length >= 2) return;
+  if (state.answer === '0') state.answer = d;
+  else state.answer += d;
+  renderAnswer();
+  setFeedback('', '');
+}
+
+/* =======================================================
+   ПРОВЕРКА
+======================================================= */
+function checkAnswer() {
+  if (state.locked) return;
+
+  if (state.answer === '') {
+    setFeedback('Сначала введи ответ 🙂', 'neutral');
+    setSpeech('Ты введи ответ — и я проверю! 😊', 'neutral');
+    return;
+  }
+
+  const value = parseInt(state.answer, 10);
+
+  if (value === state.problem.answer) {
+    state.locked = true;
+    state.solved++;
+    if (state.tries === 0) state.stars++;
+    updateStats();
+
+    answerEl.classList.remove('empty', 'wrong');
+    answerEl.classList.add('correct');
+    setFeedback('✅ Верно! Молодец!', 'good');
+    checkBtn.disabled = true;
+
+    // Реакция утёнка
+    setMascotMood('happy');
+    setSpeech(
+      state.tries === 0
+        ? randomFrom(praiseMessages)
+        : randomFrom(praiseAfterTries),
+      'happy'
+    );
+    showHearts();
+
+    setTimeout(() => {
+      checkBtn.disabled = false;
+      nextProblem();
+    }, 1300);
+
+  } else {
+    state.tries++;
+    answerEl.classList.add('wrong', 'shake');
+    setTimeout(() => answerEl.classList.remove('shake'), 320);
+    setFeedback('❌ Пока неверно. Попробуй ещё раз!', 'bad');
+
+    // Реакция утёнка
+    setMascotMood('wrong');
+    if (state.tries >= 2) {
+      setSpeech(randomFrom(encourageHard), 'wrong');
+    } else {
+      setSpeech(randomFrom(encourageMessages), 'wrong');
+    }
+
+    if (state.tries >= 2 && !state.hintShown) {
+      setTimeout(() => showHint(), 600);
+    }
+
+    state.answer = '';
+    setTimeout(renderAnswer, 250);
+  }
+}
+
+/* =======================================================
+   ПОДСКАЗКА
+======================================================= */
+function showHint() {
+  hintEl.innerHTML = buildHint(state.problem);
+  hintEl.hidden = false;
+  state.hintShown = true;
+  hintBtn.classList.add('active');
+  setMascotMood('thinking');
+  setSpeech(randomFrom(hintMessages), 'neutral');
+}
+
+function toggleHint() {
+  if (hintEl.hidden) {
+    showHint();
+  } else {
+    hintEl.hidden = true;
+    hintBtn.classList.remove('active');
+  }
+}
+
+/* =======================================================
+   НОВЫЙ ПРИМЕР
+======================================================= */
+function nextProblem() {
+  state.problem = newProblem();
+  state.answer = '';
+  state.tries = 0;
+  state.locked = false;
+  state.hintShown = false;
+
+  hintEl.hidden = true;
+  hintBtn.classList.remove('active');
+  answerEl.classList.remove('correct', 'wrong', 'empty');
+  setFeedback('', '');
+
+  renderProblem();
+  renderAnswer();
+
+  if (state.firstProblem) {
+    setSpeech('Привет! Давай решать примеры! 😊', 'neutral');
+    state.firstProblem = false;
+  } else {
+    setSpeech('Дальше! Ты справишься 💪', 'neutral');
+  }
+}
+
+/* =======================================================
+   ИНИЦИАЛИЗАЦИЯ
+======================================================= */
+function init() {
+  buildKeypad();
+
+  checkBtn.addEventListener('click', checkAnswer);
+  hintBtn.addEventListener('click', toggleHint);
+  skipBtn.addEventListener('click', nextProblem);
+
+  document.addEventListener('keydown', e => {
+    if (e.key >= '0' && e.key <= '9') {
+      pressDigit(e.key);
+    } else if (e.key === 'Backspace') {
+      e.preventDefault();
+      if (state.locked) return;
+      state.answer = state.answer.slice(0, -1);
+      renderAnswer();
+    } else if (e.key === 'Enter') {
+      checkAnswer();
+    } else if (e.key === 'Escape') {
+      toggleHint();
+    }
+  });
+
+  updateStats();
+  nextProblem();
+}
+
+init();
+</script>
+</body>
+</html>
